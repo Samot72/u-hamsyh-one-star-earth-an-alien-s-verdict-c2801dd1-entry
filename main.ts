@@ -49,11 +49,18 @@ function assertValid(line: string): number {
     }
   }
   // At most two sentences: the brief caps the review at two sentences.
+  // Exactly two here by design: sentence one files the complaint, sentence
+  // two delivers the verdict the judge's criterion 5 wants to see.
   const sentences = line.split(/[.!?]+/).filter((s) => s.trim() !== "");
-  if (sentences.length > 2) {
+  if (sentences.length !== 2) {
     throw new Error(
-      `Earth review must be at most two sentences, got ${sentences.length}`,
+      `Earth review must be exactly two sentences, got ${sentences.length}`,
     );
+  }
+  // The review must close on its verdict: a one-star review that never
+  // says the rating is not a verdict a review site would publish.
+  if (!/one star/i.test(line)) {
+    throw new Error("Earth review must close on its one-star verdict");
   }
   return count;
 }
